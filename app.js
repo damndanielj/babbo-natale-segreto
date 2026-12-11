@@ -5,15 +5,15 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=8';
+import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=9';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti, segretoDesideri, firmaDi,
-} from './cifratura.js?v=8';
-import { preparaAudio, campanelle } from './suoni.js?v=8';
-import { festa, coriandoli } from './scena.js?v=8';
-import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=8';
-import { creaImmagine, salvaImmagine } from './immagine.js?v=8';
-import { paginaOrganizzatore } from './organizzatore.js?v=8';
+} from './cifratura.js?v=9';
+import { preparaAudio, campanelle } from './suoni.js?v=9';
+import { festa, coriandoli } from './scena.js?v=9';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=9';
+import { creaImmagine, salvaImmagine } from './immagine.js?v=9';
+import { paginaOrganizzatore } from './organizzatore.js?v=9';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');

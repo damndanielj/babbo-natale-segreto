@@ -1,6 +1,6 @@
 // 🎨 LA SCENA DISEGNATA: il regalo al centro, 4 colleghi che ridono, la neve, i coriandoli.
 // Tutto in SVG (disegni vettoriali), niente immagini da scaricare.
-import { t } from './lingue.js?v=8';
+import { t } from './lingue.js?v=9';
 
 // ⭐ I personaggi: posizione, pelle, capelli, maglione, cappello, braccio alzato
 const PERSONE = [
@@ -120,7 +120,10 @@ scena.addEventListener('click', (e) => {
 });
 
 // La slitta di Babbo Natale con la renna (attraversa il cielo ogni tanto, vedi .sleigh in styles.css)
+// Sta dentro una "finestra" (.sky) che taglia ciò che esce dallo schermo:
+// così su iPhone la pagina non si allarga quando la slitta supera il bordo.
 const slitta = document.createElement('div');
+slitta.className = 'sky';
 slitta.setAttribute('aria-hidden', 'true');
 slitta.innerHTML = `<svg class="sleigh" viewBox="0 0 300 110">
   <g fill="#ffe9a8" opacity=".7"><circle cx="8" cy="66" r="2.5"/><circle cx="20" cy="58" r="2"/><circle cx="14" cy="76" r="1.6"/></g>
@@ -176,15 +179,24 @@ export function festa() {
 function coriandoli(tanti) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const colori = ['#f2c14e', '#fff', '#2f8a57', '#ff7b7b', '#7cc4ff'];
-  const box = document.querySelector('.scene-wrap');
+  // I coriandoli partono dal regalo ma stanno in uno strato grande quanto lo schermo,
+  // che taglia quelli che escono dai bordi (su iPhone altrimenti la pagina si allarga)
+  let strato = document.getElementById('coriandoli');
+  if (!strato) {
+    strato = document.createElement('div');
+    strato.id = 'coriandoli'; strato.className = 'confetti-layer'; strato.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(strato);
+  }
+  const r = document.getElementById('gift').getBoundingClientRect();
+  const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
   const n = tanti ? 60 : 12;
   for (let i = 0; i < n; i++) {
     const c = document.createElement('i');
     c.className = 'confetto';
     const ang = (Math.random() * 160 + 10) * Math.PI / 180;
     const forza = 90 + Math.random() * (tanti ? 190 : 70);
-    c.style.cssText = `background:${colori[i % colori.length]};--x:${Math.cos(ang) * forza}px;--y:${-Math.sin(ang) * forza}px;--r:${Math.random() * 720 - 360}deg;--t:${1 + Math.random() * 0.9}s`;
-    box.appendChild(c);
+    c.style.cssText = `left:${cx}px;top:${cy}px;background:${colori[i % colori.length]};--x:${Math.cos(ang) * forza}px;--y:${-Math.sin(ang) * forza}px;--r:${Math.random() * 720 - 360}deg;--t:${1 + Math.random() * 0.9}s`;
+    strato.appendChild(c);
     setTimeout(() => c.remove(), 2200);
   }
 }

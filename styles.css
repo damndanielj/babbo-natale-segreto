@@ -12,6 +12,7 @@
 }
 
 * { box-sizing: border-box; min-width: 0; }
+html { overflow-x: hidden; }
 
 body {
   margin: 0;
@@ -23,6 +24,7 @@ body {
   font: 16px/1.55 Inter, system-ui, sans-serif;
   padding: env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom));
   overflow-x: clip;
+  position: relative;
 }
 
 /* --- Parte alta --- */
@@ -92,8 +94,9 @@ body {
 @keyframes gira { to { transform: rotate(360deg) } }
 
 /* Coriandoli */
+.confetti-layer { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 15; }
 .confetto {
-  position: absolute; left: 50%; top: 50%;
+  position: absolute;
   width: 8px; height: 12px; border-radius: 2px;
   pointer-events: none;
   animation: coriandolo var(--t) cubic-bezier(.15, .6, .4, 1) forwards;
@@ -281,8 +284,9 @@ button.link {
 @keyframes puntino { 0%, 100% { opacity: .3; transform: translateY(0) } 50% { opacity: 1; transform: translateY(-6px) } }
 
 /* --- La slitta di Babbo Natale che attraversa il cielo ogni tanto --- */
+.sky { position: absolute; z-index: 0; top: 0; left: 0; right: 0; height: 200px; overflow: hidden; pointer-events: none; }
 .sleigh {
-  position: absolute; z-index: 0; top: 70px; left: 0; width: 180px; height: auto;
+  position: absolute; top: 70px; left: 0; width: 180px; height: auto;
   pointer-events: none; opacity: 0;
   animation: slitta 26s linear infinite; animation-delay: 4s;
 }
