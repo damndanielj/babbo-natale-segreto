@@ -1,6 +1,6 @@
 // 🎨 LA SCENA DISEGNATA: il regalo al centro, 4 colleghi che ridono, la neve, i coriandoli.
 // Tutto in SVG (disegni vettoriali), niente immagini da scaricare.
-import { t } from './lingue.js?v=6';
+import { t } from './lingue.js?v=7';
 
 // ⭐ I personaggi: posizione, pelle, capelli, maglione, cappello, braccio alzato
 const PERSONE = [
@@ -44,7 +44,7 @@ function braccio(p, lato) {
 
 // Una persona intera (i piedi sono a y = 0)
 function persona(p, i) {
-  return `<g transform="translate(${p.x} 212)"><g class="pp" style="--d:${i * 0.23}s">
+  return `<g transform="translate(${p.x} 212)"><g class="pp" data-i="${i}" style="--d:${i * 0.23}s">
     <ellipse cx="0" cy="2" rx="30" ry="5" fill="#000" opacity=".2"/>
     ${braccio(p, 'sx')}${braccio(p, 'dx')}
     <path d="M-30 0 Q-32 -50 0 -54 Q32 -50 30 0Z" fill="${p.maglia}"/>
@@ -95,9 +95,7 @@ const scena = document.getElementById('scene');
 scena.innerHTML = DEFS + PERSONE.slice(0, 2).map(persona).join('') + REGALO + PERSONE.slice(2).map((p, i) => persona(p, i + 2)).join('');
 
 // "Ah ah!" che spuntano ogni tanto sopra le teste
-setInterval(() => {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const p = PERSONE[Math.floor(Math.random() * PERSONE.length)];
+function risata(p) {
   const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
   t2.setAttribute('x', p.x + (p.x < 200 ? -6 : 6));
   t2.setAttribute('y', 72);
@@ -106,7 +104,46 @@ setInterval(() => {
   t2.textContent = risate[Math.floor(Math.random() * risate.length)];
   scena.appendChild(t2);
   setTimeout(() => t2.remove(), 1800);
+}
+setInterval(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  risata(PERSONE[Math.floor(Math.random() * PERSONE.length)]);
 }, 1400);
+
+// Tocchi un collega: salta e ride
+scena.addEventListener('click', (e) => {
+  const g = e.target.closest('.pp');
+  if (!g) return;
+  g.classList.remove('hop'); void g.getBBox(); g.classList.add('hop');
+  setTimeout(() => g.classList.remove('hop'), 650);
+  risata(PERSONE[g.dataset.i]);
+});
+
+// La slitta di Babbo Natale con la renna (attraversa il cielo ogni tanto, vedi .sleigh in styles.css)
+const slitta = document.createElement('div');
+slitta.setAttribute('aria-hidden', 'true');
+slitta.innerHTML = `<svg class="sleigh" viewBox="0 0 300 110">
+  <g fill="#ffe9a8" opacity=".7"><circle cx="8" cy="66" r="2.5"/><circle cx="20" cy="58" r="2"/><circle cx="14" cy="76" r="1.6"/></g>
+  <path d="M138 50 Q170 40 205 48" stroke="#c98a1c" stroke-width="2" fill="none"/>
+  <g class="renna">
+    <path d="M206 58 l-8 22 M216 60 l-2 22 M252 58 l10 20 M262 56 l14 14" stroke="#7a4a2a" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="236" cy="50" rx="34" ry="14" fill="#9a6034"/>
+    <path d="M262 46 Q272 26 284 22 L292 28 Q284 34 276 48Z" fill="#9a6034"/>
+    <path d="M280 22 l-6 -14 m3 7 l-8 -2 M288 22 l4 -14 m-2 7 l8 -2" stroke="#e8d3a8" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <circle cx="293" cy="28" r="4.5" fill="#ff3b3b"/>
+    <circle cx="282" cy="26" r="1.8" fill="#2a1416"/>
+  </g>
+  <circle cx="62" cy="36" r="15" fill="#8a5a33"/>
+  <circle cx="96" cy="34" r="15" fill="#d62832"/>
+  <circle cx="99" cy="15" r="9" fill="#f1c7a5"/>
+  <path d="M90 18 Q99 34 108 18 Q99 24 90 18Z" fill="#fff"/>
+  <path d="M90 11 Q98 -4 112 4 L106 10Z" fill="#d62832"/><circle cx="112" cy="4" r="3.5" fill="#fff"/>
+  <path d="M38 44 L138 44 Q146 44 146 52 L146 56 Q146 64 136 64 L54 64 Q40 64 38 52Z" fill="#b3121f"/>
+  <path d="M38 44 L138 44 Q146 44 146 52 L146 54 L40 54Z" fill="#d62832"/>
+  <path d="M26 80 Q30 72 42 72 L144 72 Q156 72 158 62" stroke="#f2c14e" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M60 64 l-4 8 M128 64 l4 8" stroke="#f2c14e" stroke-width="3"/>
+</svg>`;
+document.body.prepend(slitta);
 
 // Neve che scende piano (pochi fiocchi, leggeri)
 const neve = document.createElement('div');

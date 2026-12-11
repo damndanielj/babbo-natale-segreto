@@ -5,19 +5,35 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=6';
+import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=7';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti,
-} from './cifratura.js?v=6';
-import { festa, coriandoli } from './scena.js?v=6';
-import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=6';
-import { creaImmagine, salvaImmagine } from './immagine.js?v=6';
-import { paginaOrganizzatore } from './organizzatore.js?v=6';
+} from './cifratura.js?v=7';
+import { festa, coriandoli } from './scena.js?v=7';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=7';
+import { creaImmagine, salvaImmagine } from './immagine.js?v=7';
+import { paginaOrganizzatore } from './organizzatore.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
 const fineIscrizioni = new Date(CHIUSURA).getTime();
 const festaPersonale = new Date(FESTA).getTime();
+
+// ---------- Schermata di caricamento ----------
+// Resta almeno 1,4 secondi (per vedere il regalo che cade), poi sparisce appena arrivano i dati.
+const inizio = Date.now();
+let caricato = false;
+function togliSplash() {
+  if (caricato) return;
+  caricato = true;
+  setTimeout(() => {
+    const sp = $('splash');
+    if (!sp) return;
+    sp.classList.add('via');
+    setTimeout(() => sp.remove(), 600);
+  }, Math.max(0, 1400 - (Date.now() - inizio)));
+}
+setTimeout(togliSplash, 6000); // se la rete è lenta, dopo 6 secondi si entra comunque
 
 // ---------- Lingua ----------
 $('budget').textContent = BUDGET;
@@ -82,10 +98,17 @@ function aggiornaCountdown() {
   const h = Math.floor(resto / 3600000); resto -= h * 3600000;
   const m = Math.floor(resto / 60000); resto -= m * 60000;
   const s = Math.floor(resto / 1000);
-  $('cd-g').textContent = g;
-  $('cd-h').textContent = String(h).padStart(2, '0');
-  $('cd-m').textContent = String(m).padStart(2, '0');
-  $('cd-s').textContent = String(s).padStart(2, '0');
+  cifra('cd-g', String(g));
+  cifra('cd-h', String(h).padStart(2, '0'));
+  cifra('cd-m', String(m).padStart(2, '0'));
+  cifra('cd-s', String(s).padStart(2, '0'));
+}
+// Cambia una cifra con un piccolo salto (solo se è davvero cambiata)
+function cifra(id, valore) {
+  const el = $(id);
+  if (el.textContent === valore) return;
+  el.textContent = valore;
+  el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
 }
 let eraChiuso = chiuse();
 setInterval(() => {
@@ -109,6 +132,7 @@ onSnapshot(collection(db, 'iscritti'), (snap) => {
   stato.iscritti = snap.docs.map((d) => ({ id: d.id, ...d.data() }))
     .sort((a, b) => a.nome.localeCompare(b.nome, 'it'));
   if (!snap.metadata.fromCache) stato.iscrittiPronti = true;
+  togliSplash();
   // Se l'organizzatore ha cancellato la mia iscrizione, dimentico i dati su questo telefono
   if (stato.iscrittiPronti && stato.io && !chiuse() && !stato.iscritti.some((p) => p.id === stato.io.id)) {
     salvaIo(null); stato.io = null;
@@ -125,6 +149,7 @@ onSnapshot(doc(db, 'stato', 'sorteggio'), (snap) => {
 }, () => erroreRete());
 
 function erroreRete() {
+  togliSplash();
   schermataAttuale = 'rete';
   card.innerHTML = `<h2>${tt('reteT')}</h2><p>${tt('reteP')}</p>`;
 }
@@ -333,6 +358,7 @@ function schermataRivela() {
         apriChiave(mio.data(), io.codice).then((chiave) => decifra(chiave, abbinato.data().nome)),
         festa(),
       ]);
+      try { navigator.vibrate?.([80, 50, 160]); } catch { /* iPhone: niente vibrazione */ }
       $('apri').hidden = true;
       $('risultato').innerHTML = `
         <p>${tt('regaloA')}</p>

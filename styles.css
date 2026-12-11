@@ -250,3 +250,62 @@ button.link {
 /* Area organizzatore: elenco degli abbinamenti */
 .coppie { list-style: none; padding: 0; margin: 14px 0 0; }
 .coppie li { padding: 10px 0; border-bottom: 1px solid #e4d8c8; }
+
+/* --- Schermata di caricamento --- */
+.splash {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  background: radial-gradient(120% 60% at 50% 0%, var(--rosso-chiaro), transparent 70%), var(--rosso);
+  transition: opacity .5s ease, visibility .5s;
+}
+.splash.via { opacity: 0; visibility: hidden; }
+.splash .logo { margin-bottom: 18px; }
+.splash-gift { width: 190px; height: 190px; overflow: visible; }
+.sp-drop { animation: cade 1s cubic-bezier(.3, 0, .4, 1) both, salta 1.3s 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes cade {
+  0% { transform: translateY(-160px) }
+  60% { transform: translateY(0) scale(1.08, .9) }
+  75% { transform: translateY(-24px) scale(.97, 1.04) }
+  90% { transform: translateY(0) scale(1.03, .97) }
+  100% { transform: translateY(0) }
+}
+@keyframes salta { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+.sp-lid { animation: coperchio 1.3s 1s ease-in-out infinite; transform-box: fill-box; transform-origin: 20% 100%; }
+@keyframes coperchio { 0%, 55%, 100% { transform: none } 70% { transform: translateY(-12px) rotate(-8deg) } }
+.sp-stars path { fill: #ffe9a8; animation: brilla 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.sp-stars path:nth-child(2) { animation-delay: .4s } .sp-stars path:nth-child(3) { animation-delay: .8s } .sp-stars path:nth-child(4) { animation-delay: 1.2s }
+@keyframes brilla { 0%, 100% { opacity: .2; transform: scale(.5) } 50% { opacity: 1; transform: scale(1.1) } }
+.sp-dots { display: flex; gap: 8px; margin-top: 6px; }
+.sp-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--oro); animation: puntino 1s ease-in-out infinite; }
+.sp-dots i:nth-child(2) { animation-delay: .15s } .sp-dots i:nth-child(3) { animation-delay: .3s }
+@keyframes puntino { 0%, 100% { opacity: .3; transform: translateY(0) } 50% { opacity: 1; transform: translateY(-6px) } }
+
+/* --- La slitta di Babbo Natale che attraversa il cielo ogni tanto --- */
+.sleigh {
+  position: absolute; z-index: 0; top: 70px; left: 0; width: 180px; height: auto;
+  pointer-events: none; opacity: 0;
+  animation: slitta 26s linear infinite; animation-delay: 4s;
+}
+@keyframes slitta {
+  0% { transform: translate(-200px, 30px) rotate(-6deg); opacity: 0 }
+  2% { opacity: .9 }
+  15% { transform: translate(calc(50vw - 90px), -6px) rotate(-3deg) }
+  30% { transform: translate(calc(100vw + 20px), 14px) rotate(-6deg); opacity: .9 }
+  31%, 100% { transform: translate(calc(100vw + 20px), 14px); opacity: 0 }
+}
+.sleigh .renna { animation: galoppo .35s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes galoppo { from { transform: translateY(-2px) } to { transform: translateY(2px) } }
+
+/* --- Colleghi toccabili: saltano --- */
+.pp { cursor: pointer; }
+.pp.hop { animation: hop .6s cubic-bezier(.3, 0, .5, 1) !important; }
+@keyframes hop { 0%, 100% { transform: translateY(0) } 40% { transform: translateY(-34px) rotate(-6deg) } 70% { transform: translateY(0) scale(1.06, .94) } }
+
+/* --- Cifre del conto alla rovescia che saltano quando cambiano --- */
+.cd-row span.tick { animation: tick .35s ease-out; }
+@keyframes tick { from { transform: translateY(-6px) scale(1.12); opacity: .6 } to { transform: none; opacity: 1 } }
+
+@media (prefers-reduced-motion: reduce) {
+  .sleigh { display: none; }
+  .splash *, .splash { animation: none !important; }
+}

@@ -20,9 +20,36 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <!-- ?v=… = numero di versione: quando cambi un file, aumentalo, così i telefoni non usano la copia vecchia -->
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
+  <!-- Schermata di caricamento: regalo che cade e rimbalza. La toglie app.js quando i dati sono pronti. -->
+  <div class="splash" id="splash" aria-hidden="true">
+    <img class="logo" src="img/logo-afterwork.png" alt="" width="170" height="45">
+    <svg class="splash-gift" viewBox="0 0 200 200">
+      <g class="sp-stars">
+        <path d="M28 60 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+        <path d="M170 40 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3z"/>
+        <path d="M176 120 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+        <path d="M18 140 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z"/>
+      </g>
+      <g class="sp-drop">
+        <ellipse class="sp-shadow" cx="100" cy="186" rx="62" ry="7" fill="#000" opacity=".25"/>
+        <rect x="44" y="96" width="112" height="84" rx="6" fill="#f6efe4"/>
+        <rect x="92" y="96" width="16" height="84" fill="#e2a72e"/>
+        <g class="sp-lid">
+          <rect x="36" y="76" width="128" height="24" rx="6" fill="#fffaf2"/>
+          <rect x="90" y="76" width="20" height="24" fill="#f2c14e"/>
+          <path d="M100 76 C 82 50, 56 58, 68 72 C 74 79, 88 78, 100 76 Z" fill="#f2c14e"/>
+          <path d="M100 76 C 118 50, 144 58, 132 72 C 126 79, 112 78, 100 76 Z" fill="#e2a72e"/>
+          <circle cx="100" cy="75" r="6" fill="#c98a1c"/>
+        </g>
+      </g>
+    </svg>
+    <div class="sp-dots"><i></i><i></i><i></i></div>
+  </div>
+  <!-- Se qualcosa non parte, dopo 8 secondi la schermata di caricamento sparisce comunque -->
+  <script>setTimeout(function () { var s = document.getElementById('splash'); if (s) s.remove(); }, 8000);</script>
   <!-- Pulsante per cambiare lingua (in alto a destra) -->
   <button class="lang-btn" id="lang-btn" type="button">Italiano</button>
   <!-- Finestra "scegli la lingua" (la riempie lingue.js) -->
@@ -62,6 +89,6 @@
 
   <footer class="foot" data-t="piede"></footer>
 
-  <script type="module" src="app.js?v=6"></script>
+  <script type="module" src="app.js?v=7"></script>
 </body>
 </html>

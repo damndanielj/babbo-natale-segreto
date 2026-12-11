@@ -6,7 +6,7 @@
 import {
   collection, doc, getDoc, getDocs, setDoc, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { creaChiavi, apriChiave, decifra } from './cifratura.js?v=6';
+import { creaChiavi, apriChiave, decifra } from './cifratura.js?v=7';
 
 const testo = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const $ = (id) => document.getElementById(id);
