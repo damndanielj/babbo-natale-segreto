@@ -1,6 +1,6 @@
 // 🎨 LA SCENA DISEGNATA: il regalo al centro, 4 colleghi che ridono, la neve, i coriandoli.
 // Tutto in SVG (disegni vettoriali), niente immagini da scaricare.
-import { t } from './lingue.js?v=5';
+import { t } from './lingue.js?v=6';
 
 // ⭐ I personaggi: posizione, pelle, capelli, maglione, cappello, braccio alzato
 const PERSONE = [

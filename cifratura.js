@@ -43,16 +43,19 @@ export function idDaNome(nome) {
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 
-// Dal codice ricava la chiave che chiude la chiave privata (lento apposta: difficile da indovinare)
+// Dal codice ricava la chiave che chiude la chiave privata (lento apposta: difficile da indovinare).
+// Il codice personale si "pulisce" (maiuscole, senza trattini); la password dell'organizzatore no.
 async function chiaveDaCodice(codice, salt) {
-  const base = await crypto.subtle.importKey('raw', enc.encode(pulisciCodice(codice)), 'PBKDF2', false, ['deriveKey']);
+  const testo = typeof codice === 'object' ? codice.password : pulisciCodice(codice);
+  const base = await crypto.subtle.importKey('raw', enc.encode(testo), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'PBKDF2', salt, iterations: 250000, hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'],
   );
 }
 
-// All'iscrizione: crea lucchetto + chiave e chiude la chiave con il codice
+// All'iscrizione: crea lucchetto + chiave e chiude la chiave con il codice.
+// Per l'organizzatore si passa { password: '…' } al posto del codice.
 export async function creaChiavi(codice) {
   const coppia = await crypto.subtle.generateKey(
     { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },

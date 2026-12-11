@@ -28,6 +28,7 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
 | `lingue.js` | ⭐ tutti i testi nelle 8 lingue (francese, tedesco, italiano, inglese, portoghese, spagnolo, kriolu, cinese) |
 | `img/logo-afterwork.png` | logo dell'hotel (bianco, sfondo trasparente) |
 | `img/anteprima.jpg`, `img/icona.png` | anteprima del link (WhatsApp) e icona del sito |
+| `organizzatore.js` | ⭐ area organizzatore (`…/#organizzatore`): password e copia di riserva degli abbinamenti |
 | `firestore.rules` | regole di sicurezza del database (le pubblica `pubblica.sh`) |
 | `firebase.json`, `.firebaserc`, `pubblica.sh` | pubblicazione su Firebase Hosting |
 
@@ -53,6 +54,15 @@ Indirizzo: **https://secret-santa-afterwork.web.app**. Dal Terminale del Mac:
 
 Il comando 3 scarica l'ultima versione da GitHub e pubblica sito **e** regole del database
 (`firestore.rules`): non serve più incollarle a mano. Le impostazioni sono in `firebase.json`.
+
+## Area organizzatore
+
+Pagina nascosta: **https://secret-santa-afterwork.web.app/#organizzatore**
+- **Prima del 24 dicembre alle 8:00** scegli una password (una volta sola, non si può cambiare).
+- Al sorteggio ogni nome pescato viene salvato anche in `riserva`, chiuso con la tua password.
+- Dopo il sorteggio, con la password cerchi chi ha perso il codice e vedi a chi deve fare il regalo.
+  "Mostra tutti" rivela anche chi fa il regalo a te.
+- Senza password creata prima della chiusura, la copia di riserva non c'è.
 
 ## Cose utili
 

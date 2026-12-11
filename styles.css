@@ -246,3 +246,7 @@ button.link {
   *, .pp, .pp .head, .gift .box { animation: none !important; transition: none !important; }
   .snow { display: none; }
 }
+
+/* Area organizzatore: elenco degli abbinamenti */
+.coppie { list-style: none; padding: 0; margin: 14px 0 0; }
+.coppie li { padding: 10px 0; border-bottom: 1px solid #e4d8c8; }

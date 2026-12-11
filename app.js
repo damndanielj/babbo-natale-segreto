@@ -5,13 +5,14 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=5';
+import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=6';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti,
-} from './cifratura.js?v=5';
-import { festa, coriandoli } from './scena.js?v=5';
-import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=5';
-import { creaImmagine, salvaImmagine } from './immagine.js?v=5';
+} from './cifratura.js?v=6';
+import { festa, coriandoli } from './scena.js?v=6';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=6';
+import { creaImmagine, salvaImmagine } from './immagine.js?v=6';
+import { paginaOrganizzatore } from './organizzatore.js?v=6';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
@@ -139,7 +140,18 @@ function mostraIscritti() {
 // ---------- Quale schermata mostrare ----------
 // Ridisegno la scheda solo quando cambia la schermata, così non si cancella quello che stai scrivendo.
 let schermataAttuale = '';
+const modoOrganizzatore = () => location.hash === '#organizzatore';
+window.addEventListener('hashchange', () => { schermataAttuale = ''; mostra(); });
+
 function mostra() {
+  // Pagina nascosta dell'organizzatore (…/#organizzatore)
+  if (modoOrganizzatore()) {
+    if (schermataAttuale !== 'organizzatore') {
+      schermataAttuale = 'organizzatore';
+      paginaOrganizzatore(card, db, chiuse).catch((err) => { console.error(err); erroreRete(); });
+    }
+    return;
+  }
   let s;
   if (!chiuse()) s = stato.io ? 'iscritto' : stato.modo;
   else if (stato.sorteggioFatto === null) s = 'attesa';
@@ -274,10 +286,14 @@ async function faiSorteggio() {
     const snap = await getDocs(collection(db, 'iscritti'));
     const persone = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     if (persone.length < 3) { sorteggioInCorso = false; schermataAttuale = ''; stato.iscrittiPronti = true; return mostra(); }
+    // Lucchetto dell'organizzatore (se ha creato la password): per la copia di riserva
+    const org = await getDoc(doc(db, 'organizzatore', 'chiave'));
     const batch = writeBatch(db);
     for (const { da, a } of abbinamenti(persone)) {
       // Il nome di chi riceve viene chiuso con il lucchetto di chi regala
       batch.set(doc(db, 'sorteggio', da.id), { nome: await cifraPer(da.pub, a.nome) });
+      // …e una copia chiusa con il lucchetto dell'organizzatore
+      if (org.exists()) batch.set(doc(db, 'riserva', da.id), { nome: await cifraPer(org.data().pub, a.nome) });
     }
     batch.set(doc(db, 'stato', 'sorteggio'), { fatto: true, quando: serverTimestamp(), persone: persone.length });
     await batch.commit(); // tutto insieme: o va tutto, o niente

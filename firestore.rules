@@ -35,6 +35,31 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Lucchetto dell'organizzatore (password scelta in …/#organizzatore): si crea una volta sola,
+    // prima della chiusura. Per rifarlo: cancellalo dalla console Firebase.
+    match /organizzatore/chiave {
+      allow read: if true;
+      allow create: if aperte()
+        && request.resource.data.keys().hasOnly(['pub', 'priv', 'salt', 'iv', 'creato'])
+        && testo(request.resource.data.pub, 1000)
+        && testo(request.resource.data.priv, 4000)
+        && testo(request.resource.data.salt, 64)
+        && testo(request.resource.data.iv, 64)
+        && request.resource.data.creato == request.time;
+      allow update, delete: if false;
+    }
+
+    // Copia di riserva dei risultati, cifrata per l'organizzatore. Stesse regole di "sorteggio".
+    match /riserva/{id} {
+      allow read: if true;
+      allow create: if !aperte()
+        && !exists(/databases/$(database)/documents/stato/sorteggio)
+        && existsAfter(/databases/$(database)/documents/stato/sorteggio)
+        && request.resource.data.keys().hasOnly(['nome'])
+        && testo(request.resource.data.nome, 1000);
+      allow update, delete: if false;
+    }
+
     // Risultati (cifrati: li apre solo il diretto interessato con il suo codice).
     // Si scrivono solo insieme allo stato del sorteggio, una volta sola.
     match /sorteggio/{id} {
