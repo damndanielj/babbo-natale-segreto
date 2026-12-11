@@ -4,12 +4,12 @@
 // 1) Incolla qui la configurazione che Firebase ti dà
 //    (Console Firebase → Impostazioni progetto → Le tue app → icona </> → "firebaseConfig").
 export const FIREBASE = {
-  apiKey: '',
-  authDomain: '',
-  projectId: '',
-  storageBucket: '',
-  messagingSenderId: '',
-  appId: '',
+  apiKey: 'AIzaSyBEeIGh3lWyz2ClRsqQVFBWqymxDvwHaAw',
+  authDomain: 'secret-santa-afterwork.firebaseapp.com',
+  projectId: 'secret-santa-afterwork',
+  storageBucket: 'secret-santa-afterwork.firebasestorage.app',
+  messagingSenderId: '927760478953',
+  appId: '1:927760478953:web:761198e36bc64c45587678',
 };
 
 // 2) Fine delle iscrizioni (ora svizzera, +01:00 d'inverno).
