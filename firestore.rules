@@ -14,18 +14,33 @@ service cloud.firestore {
     function testo(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
 
     // Iscritti: tutti li vedono; ci si iscrive solo prima della chiusura;
-    // nessuno può modificare o cancellare un'iscrizione (solo tu dalla console Firebase).
+    // nessuno può cancellare un'iscrizione (solo tu dalla console Firebase); si cambiano solo i desideri.
     match /iscritti/{id} {
       allow read: if true;
       allow create: if aperte()
-        && request.resource.data.keys().hasOnly(['nome', 'pub', 'priv', 'salt', 'iv', 'creato'])
+        && request.resource.data.keys().hasOnly(['nome', 'pub', 'priv', 'salt', 'iv', 'creato', 'firma', 'n', 'desideri'])
         && testo(request.resource.data.nome, 50)
         && testo(request.resource.data.pub, 1000)
         && testo(request.resource.data.priv, 4000)
         && testo(request.resource.data.salt, 64)
         && testo(request.resource.data.iv, 64)
+        && testo(request.resource.data.firma, 64)
+        && request.resource.data.n == 0
+        && request.resource.data.desideri == ''
         && request.resource.data.creato == request.time;
-      allow update, delete: if false;
+      // Lista dei desideri: la modifica solo chi ha il codice. Ogni volta si presenta la "prova"
+      // (il segreto che corrisponde alla firma attuale) e si lascia una firma nuova: così una prova
+      // già usata, anche se visibile, non serve più a nessuno.
+      allow update: if aperte()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['desideri', 'prova', 'firma', 'n'])
+        && resource.data.firma is string
+        && request.resource.data.prova is string
+        && hashing.sha256(request.resource.data.prova).toHexString().lower() == resource.data.firma
+        && request.resource.data.n == resource.data.n + 1
+        && testo(request.resource.data.firma, 64)
+        && request.resource.data.desideri is string
+        && request.resource.data.desideri.size() <= 300;
+      allow delete: if false;
     }
 
     // Stato del sorteggio: si crea una volta sola, dopo la chiusura.

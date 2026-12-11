@@ -98,3 +98,12 @@ export function abbinamenti(persone) {
   }
   return p.map((da, i) => ({ da, a: p[(i + 1) % p.length] }));
 }
+
+// ---------- Firma per la lista dei desideri ----------
+// Il segreto n° n si ricava dal codice: solo chi ha il codice lo conosce.
+// Nel database c'è la sua impronta (firma). Per cambiare i desideri si mostra il segreto
+// e si lascia l'impronta del segreto successivo (n + 1).
+const sha256Hex = async (testo) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', enc.encode(testo))))
+  .map((b) => b.toString(16).padStart(2, '0')).join('');
+export const segretoDesideri = (codice, id, n) => sha256Hex(`${pulisciCodice(codice)}|${id}|${n}`);
+export const firmaDi = (segreto) => sha256Hex(segreto);

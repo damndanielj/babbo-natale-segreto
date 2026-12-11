@@ -309,3 +309,20 @@ button.link {
   .sleigh { display: none; }
   .splash *, .splash { animation: none !important; }
 }
+
+/* --- Lista dei desideri --- */
+.wish { margin-top: 18px; padding-top: 16px; border-top: 1px dashed #e4d8c8; }
+.wish label { margin-top: 0; }
+.wish .muted { margin-bottom: 8px; }
+textarea {
+  width: 100%; min-height: 96px; resize: vertical;
+  font: 16px/1.45 Inter, system-ui, sans-serif;
+  padding: 10px 14px; border: 2px solid #e4d8c8; border-radius: 12px; background: #fff; color: var(--inchiostro);
+}
+textarea:focus { outline: none; border-color: var(--oro-scuro); }
+.wish button { margin-top: 10px; }
+.wish-show {
+  text-align: left; background: #fff; border-radius: 14px; padding: 12px 16px; margin: 0 0 14px;
+  border: 2px dashed var(--oro-scuro);
+}
+.wish-show p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
