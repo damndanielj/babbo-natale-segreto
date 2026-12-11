@@ -5,13 +5,13 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=4';
+import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=5';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti,
-} from './cifratura.js?v=4';
-import { festa, coriandoli } from './scena.js?v=4';
-import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=4';
-import { creaImmagine, salvaImmagine } from './immagine.js?v=4';
+} from './cifratura.js?v=5';
+import { festa, coriandoli } from './scena.js?v=5';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=5';
+import { creaImmagine, salvaImmagine } from './immagine.js?v=5';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
@@ -128,14 +128,12 @@ function erroreRete() {
   card.innerHTML = `<h2>${tt('reteT')}</h2><p>${tt('reteP')}</p>`;
 }
 
-// ---------- Elenco iscritti (sotto la scheda) ----------
+// ---------- Numero di iscritti (sotto la scheda) ----------
+// Si mostra solo quante persone partecipano, non i nomi.
 function mostraIscritti() {
   const n = stato.iscritti.length;
   $('people').hidden = n === 0;
   $('people-title').textContent = n === 1 ? t('iscritto1') : t('iscritti', { n });
-  $('people-list').innerHTML = stato.iscritti
-    .map((p) => `<li class="${stato.io && p.id === stato.io.id ? 'me' : ''}">${testo(p.nome)}</li>`)
-    .join('');
 }
 
 // ---------- Quale schermata mostrare ----------

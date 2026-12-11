@@ -225,8 +225,12 @@ button.link {
 .foto:not([src]) { display: none; }
 
 /* --- Elenco degli iscritti --- */
-.people { max-width: 560px; margin: 22px auto 0; }
-.people h2 { font: 700 20px/1.2 Fraunces, Georgia, serif; margin: 0 0 10px; }
+.people { max-width: 560px; margin: 22px auto 0; text-align: center; }
+.people h2 {
+  display: inline-block; margin: 0;
+  font: 700 20px/1.2 Fraunces, Georgia, serif;
+  background: rgba(0, 0, 0, .22); border-radius: 999px; padding: 10px 20px;
+}
 .people ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
 .people li {
   background: rgba(255, 255, 255, .12);
