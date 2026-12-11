@@ -1,0 +1,58 @@
+# 🎅 Babbo Natale segreto
+
+Sito per il Babbo Natale segreto tra colleghi (budget massimo 15 CHF).
+
+## Come funziona
+
+1. **Fino al 22 dicembre alle 23:59** ognuno apre il link, scrive nome e cognome e riceve un
+   **codice personale** (es. `X8A3-4PEC`): deve farne uno screenshot.
+2. **Alla chiusura** il primo telefono che apre il sito fa il sorteggio da solo: mette tutti in cerchio
+   a caso, così nessuno pesca sé stesso e non ci sono coppie che si regalano a vicenda.
+3. Ognuno riapre il sito e tocca il pacco per scoprire il nome. Sullo stesso telefono entra da solo;
+   da un altro telefono scrive nome e codice.
+
+**Segreto vero:** il nome pescato viene salvato cifrato con la chiave di chi lo ha pescato, chiusa a
+sua volta con il suo codice. Nemmeno tu, guardando il database, puoi sapere chi ha preso chi.
+Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricordalo ai colleghi.
+
+## File
+
+| File | Cosa contiene |
+|---|---|
+| `config.js` | ⭐ collegamento a Firebase, data di chiusura, budget, titolo |
+| `index.html` | struttura della pagina |
+| `styles.css` | colori e stili (in alto le variabili dei colori) |
+| `app.js` | il funzionamento: iscrizione, sorteggio, rivelazione |
+| `cifratura.js` | chiavi, codici e sorteggio |
+| `firestore.rules` | regole di sicurezza del database (da incollare in Firebase) |
+
+## Preparazione (una volta sola, circa 10 minuti)
+
+### 1. Crea il database Firebase (gratis)
+1. Vai su https://console.firebase.google.com e accedi con un account Google.
+2. **Crea un progetto** → nome es. `babbo-natale-segreto` → Google Analytics non serve.
+3. Menu a sinistra **Build → Firestore Database → Crea database**
+   → posizione `eur3 (Europe)` → **modalità produzione**.
+4. Nella scheda **Regole** cancella tutto, incolla il contenuto di `firestore.rules` e premi **Pubblica**.
+5. Torna alla **Panoramica del progetto** → icona **`</>`** (aggiungi app web) → un nome qualsiasi
+   → **Registra app**. Compare un blocco `const firebaseConfig = { apiKey: "...", ... }`.
+6. Copia quei valori in `config.js` (oppure incollali a Claude, che li inserisce per te).
+   Non sono password: è normale che stiano nel sito pubblico, la protezione la fanno le regole.
+
+### 2. Metti il sito online (GitHub Pages)
+1. Su GitHub apri il repository → **Settings → General** → in fondo **Change visibility → Public**.
+2. **Settings → Pages** → Source: **Deploy from a branch** → Branch **main**, cartella **/ (root)** → Save.
+3. Dopo 1–2 minuti il sito è su **https://damndanielj.github.io/babbo-natale-segreto/**.
+   Manda questo link ai colleghi.
+
+## Cose utili
+
+- **Cambiare la data di chiusura:** cambiala in `config.js` **e** in `firestore.rules` (il numero in
+  millisecondi; le istruzioni sono nel file), poi ripubblica le regole su Firebase.
+- **Togliere un'iscrizione sbagliata o finta** (prima della chiusura): Firebase → Firestore →
+  raccolta `iscritti` → elimina il documento.
+- **Omonimi:** il sito non accetta due nomi uguali; il secondo aggiunge un'iniziale (es. "Marco Rossi B.").
+- **Rifare il sorteggio** (es. prova prima del giorno vero): elimina le raccolte `sorteggio` e `stato`.
+- Servono almeno 3 iscritti.
+- Il sito funziona solo su **https** (la cifratura del browser lo richiede): aprendo `index.html` dal
+  computer con doppio clic non parte; usa il link di GitHub Pages.

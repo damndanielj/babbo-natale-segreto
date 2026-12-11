@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Babbo Natale segreto</title>
+  <meta name="description" content="Iscriviti al Babbo Natale segreto tra colleghi e scopri a chi fare il regalo.">
+  <meta name="theme-color" content="#7d0d17">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- PARTE ALTA: titolo, regalo disegnato, budget e conto alla rovescia -->
+  <header class="hero">
+    <svg class="gift" id="gift" viewBox="0 0 200 180" aria-hidden="true">
+      <ellipse cx="100" cy="168" rx="78" ry="9" fill="#000" opacity=".22"/>
+      <!-- scatola -->
+      <rect x="32" y="74" width="136" height="92" rx="6" fill="#f6efe4"/>
+      <rect x="32" y="74" width="136" height="92" rx="6" fill="url(#ombra)"/>
+      <rect x="90" y="74" width="20" height="92" fill="#e2a72e"/>
+      <!-- coperchio (si alza quando il nome è rivelato) -->
+      <g class="lid">
+        <rect x="24" y="52" width="152" height="28" rx="6" fill="#fffaf2"/>
+        <rect x="88" y="52" width="24" height="28" fill="#f2c14e"/>
+        <path d="M100 52 C 78 20, 46 30, 62 48 C 70 56, 88 54, 100 52 Z" fill="#f2c14e"/>
+        <path d="M100 52 C 122 20, 154 30, 138 48 C 130 56, 112 54, 100 52 Z" fill="#e2a72e"/>
+        <circle cx="100" cy="51" r="7" fill="#c98a1c"/>
+      </g>
+      <defs>
+        <linearGradient id="ombra" x1="0" x2="1">
+          <stop offset="0" stop-color="#000" stop-opacity="0"/>
+          <stop offset="1" stop-color="#000" stop-opacity=".12"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <h1 id="titolo">Babbo Natale segreto</h1>
+    <p class="budget">Regalo massimo <strong id="budget">15 CHF</strong></p>
+
+    <div class="countdown" id="countdown" aria-live="polite">
+      <p class="cd-label" id="cd-label">Le iscrizioni chiudono tra</p>
+      <div class="cd-row">
+        <div><span id="cd-g">–</span><small>giorni</small></div>
+        <div><span id="cd-h">–</span><small>ore</small></div>
+        <div><span id="cd-m">–</span><small>minuti</small></div>
+        <div><span id="cd-s">–</span><small>secondi</small></div>
+      </div>
+      <p class="cd-date" id="cd-date"></p>
+    </div>
+  </header>
+
+  <!-- PARTE BASSA: il passo attuale (iscrizione, attesa, nome rivelato…) -->
+  <main class="card" id="card">
+    <p class="muted">Caricamento…</p>
+  </main>
+
+  <section class="people" id="people" hidden>
+    <h2 id="people-title">Iscritti</h2>
+    <ul id="people-list"></ul>
+  </section>
+
+  <footer class="foot">
+    Nessuno, nemmeno chi organizza, può vedere chi ha pescato chi:
+    il nome viene chiuso a chiave e si apre solo con il tuo codice.
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
