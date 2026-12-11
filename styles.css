@@ -122,7 +122,8 @@ h1 {
   margin: 8px 0 6px;
   text-wrap: balance;
 }
-.budget { margin: 0 0 22px; font-size: 17px; opacity: .92; }
+.budget { margin: 0 0 6px; font-size: 17px; opacity: .92; }
+.consegna { margin: 0 auto 22px; max-width: 34ch; font-size: 15px; opacity: .8; text-wrap: balance; }
 .budget strong { color: var(--oro); font-weight: 600; white-space: nowrap; }
 
 .countdown { margin-bottom: 22px; }
@@ -220,6 +221,8 @@ button.link {
   overflow-wrap: anywhere;
 }
 .ok { color: var(--verde); font-weight: 600; }
+.foto { display: block; width: 100%; max-width: 320px; margin: 16px auto 8px; border-radius: 14px; box-shadow: 0 8px 20px rgba(0, 0, 0, .2); }
+.foto:not([src]) { display: none; }
 
 /* --- Elenco degli iscritti --- */
 .people { max-width: 560px; margin: 22px auto 0; }

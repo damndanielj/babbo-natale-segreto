@@ -2,14 +2,14 @@ rules_version = '2';
 
 // 🔒 REGOLE DEL DATABASE (da incollare in Firebase → Firestore → Regole)
 // La data di chiusura qui sotto deve essere la stessa di config.js.
-// 1797980399000 = 22 dicembre 2026, 23:59:59 ora svizzera (in millisecondi).
+// 1798095600000 = 24 dicembre 2026, 08:00 ora svizzera (in millisecondi).
 // Per una data diversa: apri la console del browser e scrivi
-//   Date.parse('2026-12-22T23:59:59+01:00')
+//   Date.parse('2026-12-24T08:00:00+01:00')
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function chiusura() { return timestamp.value(1797980399000); }
+    function chiusura() { return timestamp.value(1798095600000); }
     function aperte() { return request.time < chiusura(); }
     function testo(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
 

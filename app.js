@@ -5,17 +5,18 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, BUDGET } from './config.js?v=3';
+import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=4';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti,
-} from './cifratura.js?v=3';
-import { festa, coriandoli } from './scena.js?v=3';
-import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=3';
+} from './cifratura.js?v=4';
+import { festa, coriandoli } from './scena.js?v=4';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=4';
+import { creaImmagine, salvaImmagine } from './immagine.js?v=4';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
 const fineIscrizioni = new Date(CHIUSURA).getTime();
-const natale = new Date('2026-12-25T00:00:00+01:00').getTime();
+const festaPersonale = new Date(FESTA).getTime();
 
 // ---------- Lingua ----------
 $('budget').textContent = BUDGET;
@@ -31,7 +32,15 @@ quandoCambia(() => {
   mostra();
 });
 
+// "Consegna dei regali: festa del personale, venerdì 15 gennaio"
+function testoConsegna() {
+  return t('consegna', {
+    data: new Date(festaPersonale + 12 * 3600000).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Europe/Zurich' }),
+  });
+}
+
 function scriviDataChiusura() {
+  $('consegna').textContent = testoConsegna();
   $('cd-date').textContent = t('chiusura') + ': ' + new Date(fineIscrizioni).toLocaleString(locale(), {
     weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich',
   });
@@ -65,7 +74,7 @@ const tt = (chiave, valori) => testo(t(chiave, valori));
 // ---------- Conto alla rovescia ----------
 function aggiornaCountdown() {
   const prima = !chiuse();
-  const meta = prima ? fineIscrizioni : natale;
+  const meta = prima ? fineIscrizioni : festaPersonale;
   $('cd-label').textContent = t(prima ? 'cdAperto' : 'cdChiuso');
   let resto = Math.max(0, meta - Date.now());
   const g = Math.floor(resto / 86400000); resto -= g * 86400000;
@@ -314,7 +323,22 @@ function schermataRivela() {
       $('risultato').innerHTML = `
         <p>${tt('regaloA')}</p>
         <p class="name pop">${testo(nome)}</p>
-        <p>${tt('budgetMax')} <strong>${testo(BUDGET)}</strong>. ${tt('segreto')}</p>`;
+        <p>${tt('budgetMax')} <strong>${testo(BUDGET)}</strong>. ${tt('segreto')}</p>
+        <p class="muted">${testo(testoConsegna())}. ${tt('consegnaP')}</p>
+        <button id="salva" disabled>${tt('preparo')}</button>
+        <img class="foto" id="foto" alt="">
+        <p class="muted" id="nota" hidden>${tt('salvaNota')}</p>`;
+      // Preparo subito l'immagine, così "Salva immagine" funziona al primo tocco
+      creaImmagine({
+        titolo: t('titolo'), regaloA: t('regaloA'), nome,
+        budget: `${t('budgetMax')} ${BUDGET}`, consegna: testoConsegna(), consegnaP: t('consegnaP'),
+      }).then((file) => {
+        $('foto').src = URL.createObjectURL(file);
+        $('foto').alt = `${t('regaloA')} ${nome}`;
+        $('nota').hidden = false;
+        $('salva').disabled = false; $('salva').textContent = t('salva');
+        $('salva').onclick = () => salvaImmagine(file);
+      }).catch((err) => { console.error(err); $('salva').hidden = true; });
       setTimeout(() => $('risultato').scrollIntoView({ behavior: 'smooth', block: 'center' }), 1200);
     } catch (err) {
       console.error(err);
