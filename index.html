@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Babbo Natale segreto</title>
-  <meta name="description" content="Iscriviti al Babbo Natale segreto tra colleghi e scopri a chi fare il regalo.">
+  <meta name="description" content="Babbo Natale segreto dell'Afterwork Hotel: iscriviti e scopri a chi fare il regalo.">
   <meta name="theme-color" content="#7d0d17">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,27 +14,11 @@
 <body>
   <!-- PARTE ALTA: titolo, regalo disegnato, budget e conto alla rovescia -->
   <header class="hero">
-    <svg class="gift" id="gift" viewBox="0 0 200 180" aria-hidden="true">
-      <ellipse cx="100" cy="168" rx="78" ry="9" fill="#000" opacity=".22"/>
-      <!-- scatola -->
-      <rect x="32" y="74" width="136" height="92" rx="6" fill="#f6efe4"/>
-      <rect x="32" y="74" width="136" height="92" rx="6" fill="url(#ombra)"/>
-      <rect x="90" y="74" width="20" height="92" fill="#e2a72e"/>
-      <!-- coperchio (si alza quando il nome è rivelato) -->
-      <g class="lid">
-        <rect x="24" y="52" width="152" height="28" rx="6" fill="#fffaf2"/>
-        <rect x="88" y="52" width="24" height="28" fill="#f2c14e"/>
-        <path d="M100 52 C 78 20, 46 30, 62 48 C 70 56, 88 54, 100 52 Z" fill="#f2c14e"/>
-        <path d="M100 52 C 122 20, 154 30, 138 48 C 130 56, 112 54, 100 52 Z" fill="#e2a72e"/>
-        <circle cx="100" cy="51" r="7" fill="#c98a1c"/>
-      </g>
-      <defs>
-        <linearGradient id="ombra" x1="0" x2="1">
-          <stop offset="0" stop-color="#000" stop-opacity="0"/>
-          <stop offset="1" stop-color="#000" stop-opacity=".12"/>
-        </linearGradient>
-      </defs>
-    </svg>
+    <img class="logo" src="img/logo-afterwork.png" alt="Afterwork Hotel" width="500" height="131">
+    <!-- La scena disegnata (regalo + colleghi che ridono) la crea scena.js -->
+    <div class="scene-wrap">
+      <svg id="scene" viewBox="0 0 400 226" role="img" aria-label="Un regalo circondato da colleghi che ridono"></svg>
+    </div>
     <h1 id="titolo">Babbo Natale segreto</h1>
     <p class="budget">Regalo massimo <strong id="budget">15 CHF</strong></p>
 

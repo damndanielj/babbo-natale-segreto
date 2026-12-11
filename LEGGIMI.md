@@ -24,6 +24,8 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
 | `styles.css` | colori e stili (in alto le variabili dei colori) |
 | `app.js` | il funzionamento: iscrizione, sorteggio, rivelazione |
 | `cifratura.js` | chiavi, codici e sorteggio |
+| `scena.js` | ⭐ disegni e animazioni: colleghi che ridono (colori, capelli, cappelli in `PERSONE`), regalo, neve, coriandoli |
+| `img/logo-afterwork.png` | logo dell'hotel (bianco, sfondo trasparente) |
 | `firestore.rules` | regole di sicurezza del database (da incollare in Firebase) |
 
 ## Preparazione (una volta sola, circa 10 minuti)

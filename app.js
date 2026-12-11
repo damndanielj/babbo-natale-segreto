@@ -8,6 +8,7 @@ import { FIREBASE, CHIUSURA, BUDGET, TITOLO } from './config.js';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti,
 } from './cifratura.js';
+import { festa, coriandoli } from './scena.js';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
@@ -123,6 +124,7 @@ function mostra() {
   if (s === schermataAttuale) return;
   schermataAttuale = s;
   $('gift').classList.remove('open');
+  $('scene').classList.remove('party');
   ({
     iscriviti: schermataIscrizione,
     entra: () => schermataEntra(false),
@@ -167,6 +169,7 @@ function schermataIscrizione() {
       salvaIo(stato.io);
       mostraIscritti();
       mostra();
+      coriandoli(true); // 🎉
     } catch (err) {
       console.error(err);
       $('btn').disabled = false; $('btn').textContent = 'Mi iscrivo';
@@ -292,14 +295,17 @@ function schermataRivela() {
           Scrivi all'organizzatore.</p>`;
         return;
       }
-      const chiave = await apriChiave(mio.data(), io.codice);
-      const nome = await decifra(chiave, abbinato.data().nome);
+      // Mentre il regalo trema e si apre, il telefono decifra il nome
+      const [nome] = await Promise.all([
+        apriChiave(mio.data(), io.codice).then((chiave) => decifra(chiave, abbinato.data().nome)),
+        festa(),
+      ]);
       $('apri').hidden = true;
-      $('gift').classList.add('open');
       $('risultato').innerHTML = `
         <p>Devi fare il regalo a</p>
-        <p class="name">${testo(nome)}</p>
+        <p class="name pop">${testo(nome)}</p>
         <p>Budget massimo <strong>${testo(BUDGET)}</strong>. Non dirlo a nessuno!</p>`;
+      setTimeout(() => $('risultato').scrollIntoView({ behavior: 'smooth', block: 'center' }), 1200);
     } catch (err) {
       console.error(err);
       $('apri').disabled = false; $('apri').textContent = 'Riprova';
