@@ -28,7 +28,8 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
 | `lingue.js` | ⭐ tutti i testi nelle 8 lingue (francese, tedesco, italiano, inglese, portoghese, spagnolo, kriolu, cinese) |
 | `img/logo-afterwork.png` | logo dell'hotel (bianco, sfondo trasparente) |
 | `img/anteprima.jpg`, `img/icona.png` | anteprima del link (WhatsApp) e icona del sito |
-| `firestore.rules` | regole di sicurezza del database (da incollare in Firebase) |
+| `firestore.rules` | regole di sicurezza del database (le pubblica `pubblica.sh`) |
+| `firebase.json`, `.firebaserc`, `pubblica.sh` | pubblicazione su Firebase Hosting |
 
 ## Preparazione (una volta sola, circa 10 minuti)
 
@@ -43,11 +44,15 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
 6. Copia quei valori in `config.js` (oppure incollali a Claude, che li inserisce per te).
    Non sono password: è normale che stiano nel sito pubblico, la protezione la fanno le regole.
 
-### 2. Metti il sito online (GitHub Pages)
-1. Su GitHub apri il repository → **Settings → General** → in fondo **Change visibility → Public**.
-2. **Settings → Pages** → Source: **Deploy from a branch** → Branch **main**, cartella **/ (root)** → Save.
-3. Dopo 1–2 minuti il sito è su **https://damndanielj.github.io/afterwork-secret-santa/**.
-   Manda questo link ai colleghi.
+### 2. Metti il sito online (Firebase Hosting)
+Indirizzo: **https://secret-santa-afterwork.web.app**. Dal Terminale del Mac:
+1. Installa lo strumento di Firebase (una volta sola): `curl -sL https://firebase.tools | bash`
+2. Entra con il tuo account Google (una volta sola): `firebase login`
+3. Pubblica (ogni volta che il sito cambia):
+   `curl -sL https://raw.githubusercontent.com/damndanielj/babbo-natale-segreto/main/pubblica.sh | bash`
+
+Il comando 3 scarica l'ultima versione da GitHub e pubblica sito **e** regole del database
+(`firestore.rules`): non serve più incollarle a mano. Le impostazioni sono in `firebase.json`.
 
 ## Cose utili
 
@@ -55,7 +60,7 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
   (es. `?v=4`): così i telefoni scaricano i file nuovi invece di usare quelli vecchi.
 
 - **Cambiare la data di chiusura:** cambiala in `config.js` **e** in `firestore.rules` (il numero in
-  millisecondi; le istruzioni sono nel file), poi ripubblica le regole su Firebase.
+  millisecondi; le istruzioni sono nel file), poi ripubblica con `pubblica.sh`.
 - **Togliere un'iscrizione sbagliata o finta** (prima della chiusura): Firebase → Firestore →
   raccolta `iscritti` → elimina il documento.
 - **Omonimi:** il sito non accetta due nomi uguali; il secondo aggiunge un'iniziale (es. "Marco Rossi B.").
