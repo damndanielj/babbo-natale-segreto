@@ -1,5 +1,6 @@
 // 🎨 LA SCENA DISEGNATA: il regalo al centro, 4 colleghi che ridono, la neve, i coriandoli.
 // Tutto in SVG (disegni vettoriali), niente immagini da scaricare.
+import { t } from './lingue.js?v=3';
 
 // ⭐ I personaggi: posizione, pelle, capelli, maglione, cappello, braccio alzato
 const PERSONE = [
@@ -94,17 +95,17 @@ const scena = document.getElementById('scene');
 scena.innerHTML = DEFS + PERSONE.slice(0, 2).map(persona).join('') + REGALO + PERSONE.slice(2).map((p, i) => persona(p, i + 2)).join('');
 
 // "Ah ah!" che spuntano ogni tanto sopra le teste
-const RISATE = ['ah ah!', 'ih ih!', 'oh oh oh!', 'ah ah ah!'];
 setInterval(() => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const p = PERSONE[Math.floor(Math.random() * PERSONE.length)];
-  const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-  t.setAttribute('x', p.x + (p.x < 200 ? -6 : 6));
-  t.setAttribute('y', 72);
-  t.setAttribute('class', 'haha');
-  t.textContent = RISATE[Math.floor(Math.random() * RISATE.length)];
-  scena.appendChild(t);
-  setTimeout(() => t.remove(), 1800);
+  const t2 = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  t2.setAttribute('x', p.x + (p.x < 200 ? -6 : 6));
+  t2.setAttribute('y', 72);
+  t2.setAttribute('class', 'haha');
+  const risate = t('risate'); // nella lingua scelta
+  t2.textContent = risate[Math.floor(Math.random() * risate.length)];
+  scena.appendChild(t2);
+  setTimeout(() => t2.remove(), 1800);
 }, 1400);
 
 // Neve che scende piano (pochi fiocchi, leggeri)

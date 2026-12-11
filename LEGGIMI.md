@@ -25,7 +25,9 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
 | `app.js` | il funzionamento: iscrizione, sorteggio, rivelazione |
 | `cifratura.js` | chiavi, codici e sorteggio |
 | `scena.js` | ⭐ disegni e animazioni: colleghi che ridono (colori, capelli, cappelli in `PERSONE`), regalo, neve, coriandoli |
+| `lingue.js` | ⭐ tutti i testi nelle 8 lingue (francese, tedesco, italiano, inglese, portoghese, spagnolo, kriolu, cinese) |
 | `img/logo-afterwork.png` | logo dell'hotel (bianco, sfondo trasparente) |
+| `img/anteprima.jpg`, `img/icona.png` | anteprima del link (WhatsApp) e icona del sito |
 | `firestore.rules` | regole di sicurezza del database (da incollare in Firebase) |
 
 ## Preparazione (una volta sola, circa 10 minuti)
@@ -44,10 +46,13 @@ Per lo stesso motivo, **chi perde il codice non può recuperare il nome**: ricor
 ### 2. Metti il sito online (GitHub Pages)
 1. Su GitHub apri il repository → **Settings → General** → in fondo **Change visibility → Public**.
 2. **Settings → Pages** → Source: **Deploy from a branch** → Branch **main**, cartella **/ (root)** → Save.
-3. Dopo 1–2 minuti il sito è su **https://damndanielj.github.io/babbo-natale-segreto/**.
+3. Dopo 1–2 minuti il sito è su **https://damndanielj.github.io/afterwork-secret-santa/**.
    Manda questo link ai colleghi.
 
 ## Cose utili
+
+- **Dopo ogni modifica** aumenta il numero `?v=3` in `index.html` e negli `import` di `app.js` e `scena.js`
+  (es. `?v=4`): così i telefoni scaricano i file nuovi invece di usare quelli vecchi.
 
 - **Cambiare la data di chiusura:** cambiala in `config.js` **e** in `firestore.rules` (il numero in
   millisecondi; le istruzioni sono nel file), poi ripubblica le regole su Firebase.

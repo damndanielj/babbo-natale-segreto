@@ -1,27 +1,41 @@
 // 🎅 IL FUNZIONAMENTO DEL SITO
 // Fasi: 1) iscrizioni aperte → 2) chiusura: sorteggio automatico → 3) ognuno vede il suo nome.
+// I testi sono in lingue.js: qui si usa t('chiave').
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, BUDGET, TITOLO } from './config.js';
+import { FIREBASE, CHIUSURA, BUDGET } from './config.js?v=3';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti,
-} from './cifratura.js';
-import { festa, coriandoli } from './scena.js';
+} from './cifratura.js?v=3';
+import { festa, coriandoli } from './scena.js?v=3';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=3';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
 const fineIscrizioni = new Date(CHIUSURA).getTime();
 const natale = new Date('2026-12-25T00:00:00+01:00').getTime();
 
-// Testi da config.js
-$('titolo').textContent = TITOLO;
+// ---------- Lingua ----------
 $('budget').textContent = BUDGET;
-document.title = TITOLO;
-$('cd-date').textContent = 'Chiusura: ' + new Date(fineIscrizioni).toLocaleString('it-CH', {
-  weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich',
+$('lang-btn').onclick = apriScelta;
+applica();
+scriviDataChiusura();
+if (!linguaScelta()) apriScelta(); // prima visita: chiedo la lingua
+quandoCambia(() => {
+  scriviDataChiusura();
+  aggiornaCountdown();
+  mostraIscritti();
+  schermataAttuale = ''; // ridisegna la scheda nella nuova lingua
+  mostra();
 });
+
+function scriviDataChiusura() {
+  $('cd-date').textContent = t('chiusura') + ': ' + new Date(fineIscrizioni).toLocaleString(locale(), {
+    weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich',
+  });
+}
 
 // Chi sono su questo telefono (nome + codice), salvato nel browser
 const CHIAVE_LOCALE = 'babbonatale.io';
@@ -45,12 +59,14 @@ const stato = {
 
 const chiuse = () => Date.now() >= fineIscrizioni;
 const testo = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Testo tradotto, già pronto da mettere nell'HTML
+const tt = (chiave, valori) => testo(t(chiave, valori));
 
 // ---------- Conto alla rovescia ----------
 function aggiornaCountdown() {
   const prima = !chiuse();
   const meta = prima ? fineIscrizioni : natale;
-  $('cd-label').textContent = prima ? 'Le iscrizioni chiudono tra' : 'Iscrizioni chiuse · Natale arriva tra';
+  $('cd-label').textContent = t(prima ? 'cdAperto' : 'cdChiuso');
   let resto = Math.max(0, meta - Date.now());
   const g = Math.floor(resto / 86400000); resto -= g * 86400000;
   const h = Math.floor(resto / 3600000); resto -= h * 3600000;
@@ -99,14 +115,15 @@ onSnapshot(doc(db, 'stato', 'sorteggio'), (snap) => {
 }, () => erroreRete());
 
 function erroreRete() {
-  card.innerHTML = `<h2>Nessuna connessione</h2><p>Non riesco a raggiungere il database. Controlla la rete e ricarica la pagina.</p>`;
+  schermataAttuale = 'rete';
+  card.innerHTML = `<h2>${tt('reteT')}</h2><p>${tt('reteP')}</p>`;
 }
 
 // ---------- Elenco iscritti (sotto la scheda) ----------
 function mostraIscritti() {
   const n = stato.iscritti.length;
   $('people').hidden = n === 0;
-  $('people-title').textContent = n === 1 ? '1 iscritto' : `${n} iscritti`;
+  $('people-title').textContent = n === 1 ? t('iscritto1') : t('iscritti', { n });
   $('people-list').innerHTML = stato.iscritti
     .map((p) => `<li class="${stato.io && p.id === stato.io.id ? 'me' : ''}">${testo(p.nome)}</li>`)
     .join('');
@@ -129,7 +146,7 @@ function mostra() {
     iscriviti: schermataIscrizione,
     entra: () => schermataEntra(false),
     iscritto: schermataIscritto,
-    attesa: () => { card.innerHTML = '<p class="muted">Caricamento…</p>'; },
+    attesa: () => { card.innerHTML = `<p class="muted">${tt('caricamento')}</p>`; },
     sorteggio: schermataSorteggio,
     rivela: schermataRivela,
     'entra-dopo': () => schermataEntra(true),
@@ -139,29 +156,26 @@ function mostra() {
 // 1) Modulo di iscrizione
 function schermataIscrizione() {
   card.innerHTML = `
-    <h2>Partecipa</h2>
-    <p>Scrivi nome e cognome come ti conoscono i colleghi. Alla chiusura il sito pesca per te
-      il nome di un collega a cui fare il regalo.</p>
+    <h2>${tt('partecipa')}</h2>
+    <p>${tt('partecipaP')}</p>
     <form id="f" novalidate>
-      <label for="nome">Nome e cognome</label>
-      <input id="nome" autocomplete="name" maxlength="50" required placeholder="Es. Laura Bianchi">
+      <label for="nome">${tt('nome')}</label>
+      <input id="nome" autocomplete="name" maxlength="50" required placeholder="${tt('nomeEs')}">
       <p class="error" id="err" hidden></p>
-      <button id="btn">Mi iscrivo</button>
+      <button id="btn">${tt('iscrivimi')}</button>
     </form>
-    <button class="link" id="vai-entra">Ti sei già iscritto da un altro telefono? Entra</button>`;
+    <button class="link" id="vai-entra">${tt('giaIscritto')}</button>`;
   $('vai-entra').onclick = () => { stato.modo = 'entra'; mostra(); };
   $('f').onsubmit = async (e) => {
     e.preventDefault();
     const nome = $('nome').value.trim().replace(/\s+/g, ' ');
     const id = idDaNome(nome);
-    const errore = (msg) => { $('err').textContent = msg; $('err').hidden = false; };
-    if (nome.length < 3 || !id) return errore('Scrivi il tuo nome e cognome.');
-    $('btn').disabled = true; $('btn').textContent = 'Un attimo…';
+    const pulsante = (attesa) => { $('btn').disabled = attesa; $('btn').textContent = t(attesa ? 'attimo' : 'iscrivimi'); };
+    const errore = (chiave) => { $('err').textContent = t(chiave); $('err').hidden = false; pulsante(false); };
+    if (nome.length < 3 || !id) return errore('errNome');
+    pulsante(true);
     try {
-      if ((await getDoc(doc(db, 'iscritti', id))).exists()) {
-        $('btn').disabled = false; $('btn').textContent = 'Mi iscrivo';
-        return errore('Questo nome è già iscritto. Se sei tu, tocca "Entra" qui sotto e usa il tuo codice. Se hai un omonimo, aggiungi un\'iniziale.');
-      }
+      if ((await getDoc(doc(db, 'iscritti', id))).exists()) return errore('errDoppio');
       const codice = nuovoCodice();
       const chiavi = await creaChiavi(codice);
       await setDoc(doc(db, 'iscritti', id), { nome, ...chiavi, creato: serverTimestamp() });
@@ -172,58 +186,56 @@ function schermataIscrizione() {
       coriandoli(true); // 🎉
     } catch (err) {
       console.error(err);
-      $('btn').disabled = false; $('btn').textContent = 'Mi iscrivo';
-      errore(chiuse() ? 'Le iscrizioni sono chiuse.' : 'Qualcosa è andato storto. Riprova tra poco.');
+      errore(chiuse() ? 'errChiuse' : 'errGenerico');
     }
   };
 }
 
 // Il riquadro con il codice personale
 const riquadroCodice = (codice) => `
-  <div class="codebox"><span class="muted">Il tuo codice personale</span><strong>${testo(codice)}</strong></div>`;
+  <div class="codebox"><span class="muted">${tt('tuoCodice')}</span><strong>${testo(codice)}</strong></div>`;
 
 // 1b) Già iscritto (prima della chiusura)
 function schermataIscritto() {
   const io = stato.io;
   card.innerHTML = `
-    <h2>Sei dentro, ${testo(io.nome.split(' ')[0])}!</h2>
-    <p class="ok">Iscrizione fatta.</p>
+    <h2>${tt('dentro', { nome: io.nome.split(' ')[0] })}</h2>
+    <p class="ok">${tt('fatto')}</p>
     ${riquadroCodice(io.codice)}
-    <p><strong>Fai uno screenshot del codice.</strong> Ti serve per vedere il nome da un altro telefono
-      o se cancelli i dati del browser. Senza codice nessuno può recuperarlo, nemmeno l'organizzatore.</p>
-    <p class="muted">Alla chiusura delle iscrizioni torna su questa pagina: troverai il nome del collega
-      a cui fare il regalo (massimo ${testo(BUDGET)}).</p>
-    <button class="link" id="esci">Non sei ${testo(io.nome)}? Esci da questo telefono</button>`;
+    <p><strong>${tt('screenshot')}</strong> ${tt('screenshotP')}</p>
+    <p class="muted">${tt('torna', { budget: BUDGET })}</p>
+    <button class="link" id="esci">${tt('esci', { nome: io.nome })}</button>`;
   $('esci').onclick = () => { salvaIo(null); stato.io = null; stato.modo = 'iscriviti'; mostraIscritti(); mostra(); };
 }
 
 // 1c / 3b) Entrare con nome + codice
 function schermataEntra(dopoChiusura) {
   card.innerHTML = `
-    <h2>${dopoChiusura ? 'Scopri il tuo nome' : 'Entra'}</h2>
-    <p>${dopoChiusura
-      ? 'Le iscrizioni sono chiuse. Se ti eri iscritto, scrivi il tuo nome e il codice personale che hai ricevuto.'
-      : 'Scrivi il nome con cui ti sei iscritto e il tuo codice personale.'}</p>
+    <h2>${tt(dopoChiusura ? 'scopriT' : 'entraT')}</h2>
+    <p>${tt(dopoChiusura ? 'entraDopoP' : 'entraP')}</p>
     <form id="f" novalidate>
-      <label for="nome">Nome e cognome</label>
+      <label for="nome">${tt('nome')}</label>
       <input id="nome" autocomplete="name" maxlength="50">
-      <label for="codice">Codice personale</label>
+      <label for="codice">${tt('codice')}</label>
       <input id="codice" class="code" autocomplete="off" autocapitalize="characters" maxlength="12" placeholder="XXXX-XXXX">
       <p class="error" id="err" hidden></p>
-      <button id="btn">Entra</button>
+      <button id="btn">${tt('entra')}</button>
     </form>
-    ${dopoChiusura ? '' : '<button class="link" id="vai-iscr">Non ti sei ancora iscritto? Iscriviti</button>'}`;
+    ${dopoChiusura ? '' : `<button class="link" id="vai-iscr">${tt('nonIscritto')}</button>`}`;
   if (!dopoChiusura) $('vai-iscr').onclick = () => { stato.modo = 'iscriviti'; mostra(); };
   $('f').onsubmit = async (e) => {
     e.preventDefault();
-    const errore = (msg) => { $('err').textContent = msg; $('err').hidden = false; $('btn').disabled = false; $('btn').textContent = 'Entra'; };
+    const errore = (chiave) => {
+      $('err').textContent = t(chiave); $('err').hidden = false;
+      $('btn').disabled = false; $('btn').textContent = t('entra');
+    };
     const id = idDaNome($('nome').value);
     const codice = $('codice').value.trim();
-    if (!id || !codice) return errore('Scrivi nome e codice.');
-    $('btn').disabled = true; $('btn').textContent = 'Controllo…';
+    if (!id || !codice) return errore('errNomeCodice');
+    $('btn').disabled = true; $('btn').textContent = t('controllo');
     try {
       const snap = await getDoc(doc(db, 'iscritti', id));
-      if (!snap.exists()) return errore('Non trovo questo nome tra gli iscritti. Scrivilo come all\'iscrizione.');
+      if (!snap.exists()) return errore('errNonTrovato');
       await apriChiave(snap.data(), codice); // se il codice è sbagliato qui dà errore
       stato.io = { id, nome: snap.data().nome, codice: codice.toUpperCase() };
       salvaIo(stato.io);
@@ -231,7 +243,7 @@ function schermataEntra(dopoChiusura) {
       mostra();
     } catch (err) {
       console.error(err);
-      errore('Il codice non è giusto. Controlla lo screenshot e riprova.');
+      errore('errCodice');
     }
   };
 }
@@ -240,11 +252,10 @@ function schermataEntra(dopoChiusura) {
 let sorteggioInCorso = false;
 function schermataSorteggio() {
   if (stato.iscrittiPronti && stato.iscritti.length < 3) {
-    card.innerHTML = `<h2>Troppo pochi iscritti</h2>
-      <p>Per il sorteggio servono almeno 3 persone. Chiedi all'organizzatore di riaprire le iscrizioni.</p>`;
+    card.innerHTML = `<h2>${tt('pochiT')}</h2><p>${tt('pochiP')}</p>`;
     return;
   }
-  card.innerHTML = `<h2>Sorteggio in corso…</h2><p class="muted">Babbo Natale sta mescolando i nomi. Non chiudere la pagina.</p>`;
+  card.innerHTML = `<h2>${tt('sorteggioT')}</h2><p class="muted">${tt('sorteggioP')}</p>`;
   faiSorteggio();
 }
 
@@ -255,7 +266,7 @@ async function faiSorteggio() {
     // Leggo l'elenco direttamente dal server, completo
     const snap = await getDocs(collection(db, 'iscritti'));
     const persone = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-    if (persone.length < 3) { schermataAttuale = ''; stato.iscrittiPronti = true; return mostra(); }
+    if (persone.length < 3) { sorteggioInCorso = false; schermataAttuale = ''; stato.iscrittiPronti = true; return mostra(); }
     const batch = writeBatch(db);
     for (const { da, a } of abbinamenti(persone)) {
       // Il nome di chi riceve viene chiuso con il lucchetto di chi regala
@@ -276,13 +287,13 @@ async function faiSorteggio() {
 function schermataRivela() {
   card.innerHTML = `
     <div class="reveal">
-      <h2>Il tuo regalo è pronto da scartare</h2>
-      <p class="muted">Guardati intorno prima di aprirlo: è un segreto!</p>
-      <button id="apri">Tocca per scoprire il nome</button>
+      <h2>${tt('prontoT')}</h2>
+      <p class="muted">${tt('prontoP')}</p>
+      <button id="apri">${tt('apri')}</button>
       <div id="risultato"></div>
     </div>`;
   $('apri').onclick = async () => {
-    $('apri').disabled = true; $('apri').textContent = 'Apro il pacchetto…';
+    $('apri').disabled = true; $('apri').textContent = t('apro');
     try {
       const io = stato.io;
       const [mio, abbinato] = await Promise.all([
@@ -291,8 +302,7 @@ function schermataRivela() {
       ]);
       if (!mio.exists() || !abbinato.exists()) {
         $('apri').hidden = true;
-        $('risultato').innerHTML = `<p>Non risulti nel sorteggio: forse l'iscrizione non era andata a buon fine.
-          Scrivi all'organizzatore.</p>`;
+        $('risultato').innerHTML = `<p>${tt('nonNelSorteggio')}</p>`;
         return;
       }
       // Mentre il regalo trema e si apre, il telefono decifra il nome
@@ -302,14 +312,14 @@ function schermataRivela() {
       ]);
       $('apri').hidden = true;
       $('risultato').innerHTML = `
-        <p>Devi fare il regalo a</p>
+        <p>${tt('regaloA')}</p>
         <p class="name pop">${testo(nome)}</p>
-        <p>Budget massimo <strong>${testo(BUDGET)}</strong>. Non dirlo a nessuno!</p>`;
+        <p>${tt('budgetMax')} <strong>${testo(BUDGET)}</strong>. ${tt('segreto')}</p>`;
       setTimeout(() => $('risultato').scrollIntoView({ behavior: 'smooth', block: 'center' }), 1200);
     } catch (err) {
       console.error(err);
-      $('apri').disabled = false; $('apri').textContent = 'Riprova';
-      $('risultato').innerHTML = '<p class="error">Non riesco ad aprirlo. Controlla la connessione e riprova.</p>';
+      $('apri').disabled = false; $('apri').textContent = t('riprova');
+      $('risultato').innerHTML = `<p class="error">${tt('errApri')}</p>`;
     }
   };
 }

@@ -3,32 +3,45 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Babbo Natale segreto</title>
-  <meta name="description" content="Babbo Natale segreto dell'Afterwork Hotel: iscriviti e scopri a chi fare il regalo.">
+  <title>Secret Santa · Afterwork Hotel</title>
+  <meta name="description" content="Secret Santa · Père Noël secret · Babbo Natale segreto · Wichteln · Amigo secreto · Amigo invisible · 神秘圣诞老人">
   <meta name="theme-color" content="#7d0d17">
+  <!-- Anteprima quando si manda il link (WhatsApp, Teams…) -->
+  <meta property="og:title" content="Secret Santa · Afterwork Hotel">
+  <meta property="og:description" content="Père Noël secret · Babbo Natale segreto · Wichteln · Amigo secreto · Amigo invisible · 神秘圣诞老人 — max 15 CHF">
+  <meta property="og:image" content="https://damndanielj.github.io/afterwork-secret-santa/img/anteprima.jpg">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="img/icona.png">
+  <link rel="apple-touch-icon" href="img/icona.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <!-- ?v=… = numero di versione: quando cambi un file, aumentalo, così i telefoni non usano la copia vecchia -->
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
-  <!-- PARTE ALTA: titolo, regalo disegnato, budget e conto alla rovescia -->
+  <!-- Pulsante per cambiare lingua (in alto a destra) -->
+  <button class="lang-btn" id="lang-btn" type="button">Italiano</button>
+  <!-- Finestra "scegli la lingua" (la riempie lingue.js) -->
+  <div class="lang" id="lang" hidden></div>
+
+  <!-- PARTE ALTA: logo, scena disegnata, titolo, budget e conto alla rovescia -->
   <header class="hero">
-    <img class="logo" src="img/logo-afterwork.png" alt="Afterwork Hotel" width="500" height="131">
+    <img class="logo" src="img/logo-afterwork.png" alt="Afterwork Hotel" width="170" height="45">
     <!-- La scena disegnata (regalo + colleghi che ridono) la crea scena.js -->
     <div class="scene-wrap">
-      <svg id="scene" viewBox="0 0 400 226" role="img" aria-label="Un regalo circondato da colleghi che ridono"></svg>
+      <svg id="scene" viewBox="0 0 400 226" role="img" data-t-label="scena"></svg>
     </div>
-    <h1 id="titolo">Babbo Natale segreto</h1>
-    <p class="budget">Regalo massimo <strong id="budget">15 CHF</strong></p>
+    <h1 id="titolo" data-t="titolo">Babbo Natale segreto</h1>
+    <p class="budget"><span data-t="budget">Regalo massimo</span> <strong id="budget">15 CHF</strong></p>
 
-    <div class="countdown" id="countdown" aria-live="polite">
-      <p class="cd-label" id="cd-label">Le iscrizioni chiudono tra</p>
+    <div class="countdown" id="countdown" aria-live="off">
+      <p class="cd-label" id="cd-label"></p>
       <div class="cd-row">
-        <div><span id="cd-g">–</span><small>giorni</small></div>
-        <div><span id="cd-h">–</span><small>ore</small></div>
-        <div><span id="cd-m">–</span><small>minuti</small></div>
-        <div><span id="cd-s">–</span><small>secondi</small></div>
+        <div><span id="cd-g">–</span><small data-t="giorni">giorni</small></div>
+        <div><span id="cd-h">–</span><small data-t="ore">ore</small></div>
+        <div><span id="cd-m">–</span><small data-t="minuti">minuti</small></div>
+        <div><span id="cd-s">–</span><small data-t="secondi">secondi</small></div>
       </div>
       <p class="cd-date" id="cd-date"></p>
     </div>
@@ -36,19 +49,16 @@
 
   <!-- PARTE BASSA: il passo attuale (iscrizione, attesa, nome rivelato…) -->
   <main class="card" id="card">
-    <p class="muted">Caricamento…</p>
+    <p class="muted" data-t="caricamento">Caricamento…</p>
   </main>
 
   <section class="people" id="people" hidden>
-    <h2 id="people-title">Iscritti</h2>
+    <h2 id="people-title"></h2>
     <ul id="people-list"></ul>
   </section>
 
-  <footer class="foot">
-    Nessuno, nemmeno chi organizza, può vedere chi ha pescato chi:
-    il nome viene chiuso a chiave e si apre solo con il tuo codice.
-  </footer>
+  <footer class="foot" data-t="piede"></footer>
 
-  <script type="module" src="app.js"></script>
+  <script type="module" src="app.js?v=3"></script>
 </body>
 </html>

@@ -17,6 +17,5 @@ export const FIREBASE = {
 //    ⚠️ Se la cambi, cambiala anche in firestore.rules (vedi LEGGIMI.md).
 export const CHIUSURA = '2026-12-22T23:59:59+01:00';
 
-// 3) Budget massimo del regalo e altri testi
+// 3) Budget massimo del regalo (i testi del sito, in 8 lingue, sono in lingue.js)
 export const BUDGET = '15 CHF';
-export const TITOLO = 'Babbo Natale segreto';
