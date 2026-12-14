@@ -56,7 +56,7 @@ Indirizzo: **https://secret-santa-afterwork.web.app**. Dal Terminale del Mac:
 Il comando 3 scarica l'ultima versione da GitHub e pubblica sito **e** regole del database
 (`firestore.rules`): non serve più incollarle a mano. Le impostazioni sono in `firebase.json`.
 
-## Lista dei desideri
+## Lista dei desideri (tolta dal sito)
 
 Dopo l'iscrizione ognuno può scrivere fino a 300 caratteri di idee regalo (modificabili fino alla
 chiusura); chi lo pesca li vede sotto il nome. Per modificarli serve il codice personale: il database

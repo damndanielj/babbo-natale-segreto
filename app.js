@@ -5,15 +5,15 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebas
 import {
   getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, writeBatch, onSnapshot, serverTimestamp,
 } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=9';
+import { FIREBASE, CHIUSURA, FESTA, BUDGET } from './config.js?v=10';
 import {
   nuovoCodice, idDaNome, creaChiavi, apriChiave, cifraPer, decifra, abbinamenti, segretoDesideri, firmaDi,
-} from './cifratura.js?v=9';
-import { preparaAudio, campanelle } from './suoni.js?v=9';
-import { festa, coriandoli } from './scena.js?v=9';
-import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=9';
-import { creaImmagine, salvaImmagine } from './immagine.js?v=9';
-import { paginaOrganizzatore } from './organizzatore.js?v=9';
+} from './cifratura.js?v=10';
+import { preparaAudio, campanelle } from './suoni.js?v=10';
+import { festa, coriandoli } from './scena.js?v=10';
+import { t, locale, applica, apriScelta, linguaScelta, quandoCambia } from './lingue.js?v=10';
+import { creaImmagine, salvaImmagine } from './immagine.js?v=10';
+import { paginaOrganizzatore } from './organizzatore.js?v=10';
 
 const $ = (id) => document.getElementById(id);
 const card = $('card');
@@ -250,44 +250,8 @@ function schermataIscritto() {
     ${riquadroCodice(io.codice)}
     <p><strong>${tt('screenshot')}</strong> ${tt('screenshotP')}</p>
     <p class="muted">${tt('torna', { budget: BUDGET })}</p>
-    <div class="wish" id="wish" hidden>
-      <label for="des">${tt('desT')}</label>
-      <p class="muted">${tt('desP')}</p>
-      <textarea id="des" maxlength="300" rows="3" placeholder="${tt('desEs')}"></textarea>
-      <p class="error" id="des-msg" hidden></p>
-      <button id="des-btn">${tt('desSalva')}</button>
-    </div>
     <button class="link" id="esci">${tt('esci', { nome: io.nome })}</button>`;
-  preparaDesideri(io);
   $('esci').onclick = () => { salvaIo(null); stato.io = null; stato.modo = 'iscriviti'; mostraIscritti(); mostra(); };
-}
-
-// Lista dei desideri: si mostra solo per le iscrizioni con la firma (quelle nuove)
-async function preparaDesideri(io) {
-  const snap = await getDoc(doc(db, 'iscritti', io.id));
-  if (!snap.exists() || typeof snap.data().firma !== 'string' || !$('wish')) return;
-  $('des').value = snap.data().desideri || '';
-  $('wish').hidden = false;
-  $('des-btn').onclick = async () => {
-    const msg = (chiave, ok) => { $('des-msg').textContent = t(chiave); $('des-msg').className = ok ? 'ok' : 'error'; $('des-msg').hidden = false; };
-    $('des-btn').disabled = true;
-    try {
-      // Leggo il numero attuale, mostro la "prova" n° n e lascio la firma del n° n + 1
-      const attuale = (await getDoc(doc(db, 'iscritti', io.id))).data();
-      const n = attuale.n || 0;
-      await updateDoc(doc(db, 'iscritti', io.id), {
-        desideri: $('des').value.trim().slice(0, 300),
-        prova: await segretoDesideri(io.codice, io.id, n),
-        firma: await firmaDi(await segretoDesideri(io.codice, io.id, n + 1)),
-        n: n + 1,
-      });
-      msg('desSalvati', true);
-    } catch (err) {
-      console.error(err);
-      msg('desErr', false);
-    }
-    $('des-btn').disabled = false;
-  };
 }
 
 // 1c / 3b) Entrare con nome + codice
@@ -399,18 +363,11 @@ function schermataRivela() {
       ]);
       campanelle(); // 🔔
       try { navigator.vibrate?.([80, 50, 160]); } catch { /* iPhone: niente vibrazione */ }
-      // I desideri di chi ricevi (se li ha scritti)
-      const ricevente = await getDoc(doc(db, 'iscritti', idDaNome(nome))).catch(() => null);
-      const desideri = ricevente?.exists() ? (ricevente.data().desideri || '').trim() : '';
       $('apri').hidden = true;
       $('risultato').innerHTML = `
         <p>${tt('regaloA')}</p>
         <p class="name pop">${testo(nome)}</p>
         <p>${tt('budgetMax')} <strong>${testo(BUDGET)}</strong>. ${tt('segreto')}</p>
-        <div class="wish-show">
-          <strong>${tt('suoiDes')}</strong>
-          <p>${desideri ? testo(desideri) : `<span class="muted">${tt('nessunDes')}</span>`}</p>
-        </div>
         <p class="muted">${testo(testoConsegna())}. ${tt('consegnaP')}</p>
         <button id="salva" disabled>${tt('preparo')}</button>
         <img class="foto" id="foto" alt="">
