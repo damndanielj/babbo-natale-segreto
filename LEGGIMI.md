@@ -86,3 +86,10 @@ Pagina nascosta: **https://secret-santa-afterwork.web.app/#organizzatore**
 - Servono almeno 3 iscritti.
 - Il sito funziona solo su **https** (la cifratura del browser lo richiede): aprendo `index.html` dal
   computer con doppio clic non parte; usa il link di GitHub Pages.
+
+## Pubblicazione automatica
+
+Il file `.github/workflows/pubblica.yml` pubblica il sito su Firebase a ogni modifica salvata su
+GitHub (ramo `main`), in 1-2 minuti. Si segue nella scheda **Actions** del repository.
+Serve una volta sola il segreto `FIREBASE_SERVICE_ACCOUNT_SECRET_SANTA_AFTERWORK`, creato dal Mac con
+`firebase init hosting:github`. Le regole del database invece si pubblicano ancora con `pubblica.sh`.
