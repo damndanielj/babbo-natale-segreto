@@ -1,0 +1,23 @@
+# 🚀 Pubblicazione automatica su Firebase Hosting
+# A ogni modifica salvata su GitHub (ramo main) il sito va online da solo in 1-2 minuti:
+# https://secret-santa-afterwork.web.app
+# Serve il "segreto" FIREBASE_SERVICE_ACCOUNT_SECRET_SANTA_AFTERWORK nel repository,
+# creato una volta sola dal Mac con: firebase init hosting:github
+name: Pubblica il sito
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permette anche di farlo partire a mano dalla scheda Actions
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SECRET_SANTA_AFTERWORK }}
+          channelId: live
+          projectId: secret-santa-afterwork
